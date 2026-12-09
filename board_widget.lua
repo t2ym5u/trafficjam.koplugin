@@ -236,7 +236,8 @@ function TrafficJamBoardWidget:_paintVehicle(bb, gx, gy, i, selected)
     local v = board.veh[i]
     local x, y, w, h = self:_vehicleRect(gx, gy, v, board.pos[i])
     local cell = self.cell
-    local bw = math.max(2, math.floor(cell / 28))
+    -- Display setting: thick grid lines (game_display.lua, loaded by the screen).
+    local bw = require("game_display").lineWidth(math.max(2, math.floor(cell / 28)))
     local radius = math.floor(cell * 0.12)
     if selected then
         -- Thick black rim, then a white ring, so the selection reads on the
@@ -271,10 +272,12 @@ function TrafficJamBoardWidget:paintTo(bb, x, y)
     bb:paintRect(x, y, self.w, self.h, C_BG)
     bb:paintRect(gx, gy, gw, gw, C_FLOOR)
 
-    -- Parking bays: thin lines.
+    -- Parking bays: thin lines (thicker with the Display setting's thick
+    -- grid lines; the walls are already bold and fill their margin).
+    local thin = require("game_display").lineWidth(1)
     for k = 1, N - 1 do
-        bb:paintRect(gx + k * cell, gy, 1, gw, C_GRID)
-        bb:paintRect(gx, gy + k * cell, gw, 1, C_GRID)
+        bb:paintRect(gx + k * cell, gy, thin, gw, C_GRID)
+        bb:paintRect(gx, gy + k * cell, gw, thin, C_GRID)
     end
 
     -- Walls, with the exit opening on the right of the exit row.
